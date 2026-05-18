@@ -1,0 +1,8 @@
+.env
+mysql_express_backend/.env
+mysql_express_backend/uploads/
+node_modules/
+mysql_express_backend/node_modules/
+*.db
+__pycache__/
+.DS_Store

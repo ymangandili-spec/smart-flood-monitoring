@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Flood Monitoring</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="brand-lockup">
+            <img src="/mdrrmc-logo.png" alt="Pikit MDRRMC logo" />
+            <div>
+              <p class="eyebrow">Municipality of Pikit</p>
+              <h1>FloodWatch</h1>
+            </div>
+          </div>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="sidebarNav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="sidebar-nav" id="sidebarNav">
+          <a class="active" href="#dashboard" data-view="dashboard">Dashboard</a>
+          <a href="#monitoring" data-view="monitoring">Monitoring</a>
+          <a href="#map" data-view="map">Map</a>
+          <a href="#routes" data-view="routes">Routes</a>
+          <a href="#centers" data-view="centers">Centers</a>
+          <a href="#residents" data-view="residents">Residents</a>
+          <a href="#notifications" data-view="notifications">Notifications</a>
+          <a href="#devices" data-view="devices">Devices</a>
+          <a href="#sensors" data-view="sensors">Sensors</a>
+          <a href="/firmware.html">Firmware</a>
+        </nav>
+        <div class="sidebar-footer">
+          <p>MDRRMO Control Panel</p>
+          <button id="logoutButton">Logout</button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Smart Disaster Readiness</p>
+            <h2>Operations Dashboard</h2>
+          </div>
+          <div class="topbar-actions">
+            <div class="status-pill" id="systemStatus">Loading</div>
+          </div>
+        </header>
+
+        <main class="layout view active" data-view-panel="dashboard">
+      <section class="hero-strip">
+        <div>
+          <p class="eyebrow">Response overview</p>
+          <h3>Monitor flood conditions and manage evacuation guidance in real time.</h3>
+        </div>
+        <div class="hero-metrics">
+          <article>
+            <span id="overviewSensorCount">0</span>
+            <p>Sensors</p>
+          </article>
+          <article>
+            <span id="overviewCenterCount">0</span>
+            <p>Centers</p>
+          </article>
+          <article>
+            <span id="overviewMonitoringStatus">--</span>
+            <p>Monitoring</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel overview">
+        <div class="section-head">
+          <h2>Live Water Levels</h2>
+          <button id="refreshButton" title="Refresh data">Refresh</button>
+        </div>
+        <div class="sensor-grid" id="sensorGrid"></div>
+      </section>
+
+      <section class="panel gauge-panel">
+        <div class="section-head">
+          <h2>Water Level Gauges</h2>
+        </div>
+        <div id="waterGauges" class="water-gauges"></div>
+      </section>
+
+      <section class="panel alerts">
+        <div class="section-head">
+          <h2>Latest Alerts</h2>
+        </div>
+        <div id="alertsList" class="stack"></div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="monitoring">
+      <section class="monitoring-summary" id="monitoringSummary"></section>
+      <section class="panel trend">
+        <div class="section-head">
+          <h2>Water Level Trends by Sensor</h2>
+        </div>
+        <div id="trendCharts" class="trend-charts"></div>
+      </section>
+      <section class="panel recent-readings">
+        <div class="section-head">
+          <h2>Recent Readings</h2>
+        </div>
+        <div id="recentReadingsList" class="stack"></div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="map">
+      <section class="panel map-panel">
+        <div class="section-head">
+          <h2>Evacuation Map</h2>
+        </div>
+        <div class="map-legend">
+          <span><i class="legend-dot safe"></i> Safe sensor</span>
+          <span><i class="legend-dot warning"></i> Warning sensor</span>
+          <span><i class="legend-dot critical"></i> Critical sensor</span>
+          <span><i class="legend-square"></i> Evacuation center</span>
+        </div>
+        <div class="map-wrap">
+          <div id="evacuationMap" aria-label="Evacuation map"></div>
+        </div>
+        <div id="mapDetails" class="map-details"></div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="routes">
+      <section class="panel routes">
+        <div class="section-head">
+          <h2>Evacuation Routes</h2>
+        </div>
+        <div id="routeSummary" class="route-summary"></div>
+        <div class="route-toolbar">
+          <div id="routeFilters" class="segmented-control">
+            <button type="button" data-route-filter="all" class="active">All</button>
+            <button type="button" data-route-filter="open">Open</button>
+            <button type="button" data-route-filter="caution">Caution</button>
+            <button type="button" data-route-filter="closed">Closed</button>
+          </div>
+        </div>
+        <div class="routes-workspace">
+          <form id="routeForm" class="route-form">
+            <h3>Add Route</h3>
+            <label>
+              Route name
+              <input id="routeNameInput" required />
+            </label>
+            <label>
+              Starting area
+              <input id="routeFromInput" required />
+            </label>
+            <label>
+              Evacuation center
+              <select id="routeCenterInput" required></select>
+            </label>
+            <label>
+              Initial status
+              <select id="routeStatusInput">
+                <option value="open">Open</option>
+                <option value="caution">Caution</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+            <label>
+              Route guidance
+              <textarea id="routeInstructionsInput" rows="4" required></textarea>
+            </label>
+            <button type="submit" class="primary-button">Add Route</button>
+          </form>
+          <div id="routesList" class="stack"></div>
+        </div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="centers">
+      <section class="panel centers">
+        <div class="section-head">
+          <h2>Evacuation Centers</h2>
+        </div>
+        <div id="centerSummary" class="center-summary"></div>
+        <div class="centers-workspace">
+          <form id="centerForm" class="center-form">
+            <h3>Add Center</h3>
+            <label>
+              Center name
+              <input id="centerNameInput" required />
+            </label>
+            <label>
+              Address
+              <input id="centerAddressInput" required />
+            </label>
+            <label>
+              Latitude
+              <input id="centerLatitudeInput" type="number" step="0.0001" required />
+            </label>
+            <label>
+              Longitude
+              <input id="centerLongitudeInput" type="number" step="0.0001" required />
+            </label>
+            <label>
+              Capacity
+              <input id="centerCapacityInput" type="number" min="1" required />
+            </label>
+            <button type="submit" class="primary-button">Add Center</button>
+          </form>
+          <div id="centersList" class="stack"></div>
+        </div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="sensors">
+      <section class="panel simulator">
+        <div class="section-head">
+          <h2>Actual Sensor</h2>
+        </div>
+        <div id="actualSensorPanel"></div>
+      </section>
+      <section class="panel sensor-config">
+        <div class="section-head">
+          <h2>Sensor Configuration</h2>
+        </div>
+        <form id="sensorConfigForm" class="sensor-config-form">
+          <label>
+            Sensor name
+            <input id="sensorNameInput" required />
+          </label>
+          <label>
+            Location
+            <input id="sensorLocationInput" required />
+          </label>
+          <label>
+            Latitude
+            <input id="sensorLatitudeInput" type="number" step="0.0001" required />
+          </label>
+          <label>
+            Longitude
+            <input id="sensorLongitudeInput" type="number" step="0.0001" required />
+          </label>
+          <label>
+            Warning level (m)
+            <input id="sensorWarningInput" type="number" step="0.01" required />
+          </label>
+          <label>
+            Critical level (m)
+            <input id="sensorCriticalInput" type="number" step="0.01" required />
+          </label>
+          <label class="checkbox-label">
+            <input id="sensorActiveInput" type="checkbox" />
+            Active sensor
+          </label>
+          <div class="sensor-form-actions">
+            <button type="submit" class="primary-button">Save Sensor</button>
+          </div>
+        </form>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="residents">
+      <section class="panel residents">
+        <div class="section-head">
+          <h2>Residents</h2>
+        </div>
+        <div id="residentSummary" class="resident-summary"></div>
+        <div class="resident-toolbar">
+          <input id="residentSearchInput" placeholder="Search resident, barangay, or contact" />
+          <select id="residentStatusFilter">
+            <option value="all">All statuses</option>
+            <option value="not_evacuated">Not evacuated</option>
+            <option value="contacted">Contacted</option>
+            <option value="evacuated">Evacuated</option>
+            <option value="needs_assistance">Needs assistance</option>
+          </select>
+          <select id="residentRiskFilter">
+            <option value="all">All risk levels</option>
+            <option value="safe">Safe</option>
+            <option value="warning">Warning</option>
+            <option value="high">High risk</option>
+          </select>
+        </div>
+        <div class="residents-grid">
+          <form id="residentForm" class="resident-form">
+            <label>
+              Full name
+              <input id="residentNameInput" required />
+            </label>
+            <label>
+              Contact number
+              <input id="residentContactInput" required />
+            </label>
+            <label>
+              Barangay
+              <input id="residentBarangayInput" required />
+            </label>
+            <label>
+              Address
+              <input id="residentAddressInput" required />
+            </label>
+            <label>
+              Household size
+              <input id="residentHouseholdInput" type="number" min="1" value="1" required />
+            </label>
+            <label>
+              Seniors
+              <input id="residentSeniorInput" type="number" min="0" value="0" />
+            </label>
+            <label>
+              Children
+              <input id="residentChildInput" type="number" min="0" value="0" />
+            </label>
+            <label>
+              PWD
+              <input id="residentPwdInput" type="number" min="0" value="0" />
+            </label>
+            <label>
+              Pregnant
+              <input id="residentPregnantInput" type="number" min="0" value="0" />
+            </label>
+            <label>
+              Risk level
+              <select id="residentRiskInput">
+                <option value="safe">Safe</option>
+                <option value="warning">Warning</option>
+                <option value="high">High risk</option>
+              </select>
+            </label>
+            <label>
+              Evacuation status
+              <select id="residentEvacuationInput">
+                <option value="not_evacuated">Not evacuated</option>
+                <option value="contacted">Contacted</option>
+                <option value="evacuated">Evacuated</option>
+                <option value="needs_assistance">Needs assistance</option>
+              </select>
+            </label>
+            <label>
+              Assigned center
+              <select id="residentCenterInput"></select>
+            </label>
+            <label>
+              Emergency contact
+              <input id="residentEmergencyInput" />
+            </label>
+            <button type="submit" class="primary-button">Add Resident</button>
+          </form>
+          <div id="residentsList" class="stack"></div>
+        </div>
+      </section>
+
+        </main>
+
+        <main class="layout view" data-view-panel="notifications">
+      <section class="panel notifications">
+        <div class="section-head">
+          <h2>Notification Queue</h2>
+        </div>
+        <div id="notificationsList" class="stack"></div>
+      </section>
+        </main>
+
+        <main class="layout view" data-view-panel="devices">
+      <section class="panel devices">
+        <div class="section-head">
+          <h2>Flood Sensor Devices</h2>
+        </div>
+        <div class="devices-grid">
+          <form id="deviceForm" class="device-form">
+            <label>
+              Sensor name
+              <input id="deviceSensorNameInput" required />
+            </label>
+            <label>
+              Location
+              <input id="deviceLocationInput" required />
+            </label>
+            <label>
+              Latitude
+              <input id="deviceLatitudeInput" type="number" step="0.0001" value="0" />
+            </label>
+            <label>
+              Longitude
+              <input id="deviceLongitudeInput" type="number" step="0.0001" value="0" />
+            </label>
+            <label>
+              Warning level (m)
+              <input id="deviceWarningInput" type="number" step="0.01" value="0.50" required />
+            </label>
+            <label>
+              Critical level (m)
+              <input id="deviceCriticalInput" type="number" step="0.01" value="1.00" required />
+            </label>
+            <button type="submit" class="primary-button">Create Device</button>
+          </form>
+          <div id="devicesList" class="stack"></div>
+        </div>
+      </section>
+        </main>
+      </section>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js?v=20260519-1"></script>
+  </body>
+</html>

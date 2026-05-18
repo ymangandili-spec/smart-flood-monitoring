@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Firmware | FloodWatch</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page">
+    <main class="firmware-shell">
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">OTA management</p>
+            <h2>Firmware Releases</h2>
+          </div>
+          <a href="/" class="text-link">Back to dashboard</a>
+        </div>
+        <form id="firmwareForm" class="firmware-form">
+          <label>
+            Version
+            <input id="firmwareVersion" placeholder="1.0.1" required />
+          </label>
+          <label>
+            Device type
+            <input id="firmwareDeviceType" value="esp32-flood-sensor" required />
+          </label>
+          <label>
+            Firmware file
+            <input id="firmwareFile" type="file" accept=".bin" required />
+          </label>
+          <label>
+            Release notes
+            <textarea id="firmwareNotes" rows="4"></textarea>
+          </label>
+          <button type="submit" class="primary-button">Upload Firmware</button>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-head">
+          <h2>Published Versions</h2>
+        </div>
+        <div id="firmwareList" class="stack"></div>
+      </section>
+    </main>
+    <script src="/firmware.js"></script>
+  </body>
+</html>
